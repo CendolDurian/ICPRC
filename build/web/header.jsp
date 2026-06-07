@@ -9,7 +9,7 @@
 <html>
 <head>
     <title>ICPRC System</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 

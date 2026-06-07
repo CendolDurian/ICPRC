@@ -15,6 +15,7 @@ public class Experiment {
     private int compoundId;
     private int studentId;
     private String status;
+    private String compoundName;
 
     public int getExperimentId() {
         return experimentId;
@@ -54,6 +55,14 @@ public class Experiment {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getCompoundName() {
+        return compoundName;
+    }
+
+    public void setCompoundName(String compoundName) {
+        this.compoundName = compoundName;
     }
 
 }

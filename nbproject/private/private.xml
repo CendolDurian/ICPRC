@@ -4,27 +4,31 @@
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
             <file>file:/C:/S72431/latestICPRC/src/java/model/ExperimentStep.java</file>
+            <file>file:/C:/S72431/latestICPRC/web/sidebar.jsp</file>
+            <file>file:/C:/S72431/latestICPRC/src/java/model/Characterization.java</file>
+            <file>file:/C:/S72431/latestICPRC/web/compound.jsp</file>
+            <file>file:/C:/S72431/latestICPRC/src/java/controller/CompoundServlet.java</file>
+            <file>file:/C:/S72431/latestICPRC/src/java/controller/CharacterizationServlet.java</file>
+            <file>file:/C:/S72431/latestICPRC/src/java/controller/ExperimentServlet.java</file>
+            <file>file:/C:/S72431/latestICPRC/web/css/style.css</file>
+            <file>file:/C:/S72431/latestICPRC/web/header.jsp</file>
+            <file>file:/C:/S72431/latestICPRC/src/java/model/Compound.java</file>
             <file>file:/C:/S72431/latestICPRC/src/java/dao/CompoundDAO.java</file>
             <file>file:/C:/S72431/latestICPRC/src/java/dao/UserDAO.java</file>
-            <file>file:/C:/S72431/latestICPRC/web/sidebar.jsp</file>
+            <file>file:/C:/S72431/latestICPRC/src/java/dao/CharacterizationDAO.java</file>
             <file>file:/C:/S72431/latestICPRC/src/java/controller/LoginServlet.java</file>
             <file>file:/C:/S72431/latestICPRC/src/java/dao/StepDAO.java</file>
             <file>file:/C:/S72431/latestICPRC/web/studentDashboard.jsp</file>
-            <file>file:/C:/S72431/latestICPRC/web/compound.jsp</file>
+            <file>file:/C:/S72431/latestICPRC/web/characterization.jsp</file>
             <file>file:/C:/S72431/latestICPRC/src/java/dao/ExperimentDAO.java</file>
             <file>file:/C:/S72431/latestICPRC/web/login.jsp</file>
             <file>file:/C:/S72431/latestICPRC/web/footer.jsp</file>
             <file>file:/C:/S72431/latestICPRC/src/java/dao/ImageDAO.java</file>
             <file>file:/C:/S72431/latestICPRC/src/java/model/Experiment.java</file>
-            <file>file:/C:/S72431/latestICPRC/src/java/controller/CompoundServlet.java</file>
             <file>file:/C:/S72431/latestICPRC/web/index.html</file>
             <file>file:/C:/S72431/latestICPRC/src/java/dao/DBConnection.java</file>
-            <file>file:/C:/S72431/latestICPRC/src/java/controller/ExperimentServlet.java</file>
-            <file>file:/C:/S72431/latestICPRC/web/css/style.css</file>
-            <file>file:/C:/S72431/latestICPRC/web/header.jsp</file>
             <file>file:/C:/S72431/latestICPRC/web/experiment.jsp</file>
             <file>file:/C:/S72431/latestICPRC/src/java/controller/DashboardServlet.java</file>
-            <file>file:/C:/S72431/latestICPRC/src/java/model/Compound.java</file>
             <file>file:/C:/S72431/latestICPRC/src/java/model/User.java</file>
             <file>file:/C:/S72431/latestICPRC/src/java/model/StepImage.java</file>
         </group>

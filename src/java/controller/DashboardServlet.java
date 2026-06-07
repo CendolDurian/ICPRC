@@ -4,116 +4,112 @@
  */
 package controller;
 
+import dao.CharacterizationDAO;
 import dao.CompoundDAO;
 import dao.ExperimentDAO;
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import javax.servlet.http.*;
+import model.Characterization;
+import model.Compound;
+import model.Experiment;
 
-/**
- *
- * @author danis
- */
 @WebServlet("/dashboard")
 public class DashboardServlet extends HttpServlet {
 
-    /**
-     * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
-     * methods.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
-    protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-
-        // ===== YOUR LOGIC HERE =====
-        List<Map<String, String>> list = new ArrayList<>();
-
-        Map<String, String> a = new HashMap<>();
-        a.put("type", "Experiment");
-        a.put("name", "Synthesis of Ferrocene");
-        a.put("status", "Pending");
-        a.put("statusClass", "yellow");
-        a.put("date", "2026-01-31");
-
-        list.add(a);
-
-        // send to JSP
-        request.setAttribute("activities", list);
-
-        request.getRequestDispatcher("studentDashboard.jsp").forward(request, response);
-    }
-
-    // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
-    /**
-     * Handles the HTTP <code>GET</code> method.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        HttpSession session = request.getSession();
-
-        Integer studentId = (Integer) session.getAttribute("userId");
-
-        if (studentId == null) {
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute("userId") == null) {
             response.sendRedirect("login.jsp");
             return;
         }
+        int studentId = (Integer) session.getAttribute("userId");
 
         CompoundDAO cdao = new CompoundDAO();
         ExperimentDAO edao = new ExperimentDAO();
+        CharacterizationDAO chdao = new CharacterizationDAO();
 
-        int totalCompounds = cdao.countCompounds(studentId);
-        int pendingExp = edao.countByStatus(studentId, "DRAFT");
-        int approved = edao.countByStatus(studentId, "APPROVED");
-
-        request.setAttribute("totalCompounds", totalCompounds);
-        request.setAttribute("pendingExp", pendingExp);
-        request.setAttribute("approved", approved);
+        request.setAttribute("totalCompounds", cdao.countCompounds(studentId));
+        request.setAttribute("pendingExp", edao.countByStatus(studentId, "DRAFT"));
+        request.setAttribute("approved", edao.countByStatus(studentId, "APPROVED"));
+        request.setAttribute("totalChar", chdao.countByStudent(studentId));
+        request.setAttribute("activities", buildRecentActivity(studentId, cdao, edao, chdao));
 
         request.getRequestDispatcher("studentDashboard.jsp").forward(request, response);
     }
 
-    /**
-     * Handles the HTTP <code>POST</code> method.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        processRequest(request, response);
+        doGet(request, response);
     }
 
-    /**
-     * Returns a short description of the servlet.
-     *
-     * @return a String containing servlet description
-     */
-    @Override
-    public String getServletInfo() {
-        return "Short description";
-    }// </editor-fold>
+    private List<Map<String, String>> buildRecentActivity(int studentId,
+            CompoundDAO cdao, ExperimentDAO edao, CharacterizationDAO chdao) {
 
+        List<Map<String, String>> activities = new ArrayList<>();
+
+        List<Compound> compounds = cdao.getAllCompounds(studentId);
+        int compoundLimit = Math.min(3, compounds.size());
+        for (int i = 0; i < compoundLimit; i++) {
+            Compound c = compounds.get(i);
+            activities.add(activityRow("Compound", c.getName(), "Recorded", "green", "—", "CompoundServlet"));
+        }
+
+        List<Experiment> experiments = edao.getExperimentsByStudent(studentId);
+        int expLimit = Math.min(3, experiments.size());
+        for (int i = 0; i < expLimit; i++) {
+            Experiment e = experiments.get(i);
+            activities.add(activityRow("Experiment", e.getTitle(), e.getStatus(),
+                    statusClass(e.getStatus()), "—", "ExperimentServlet"));
+        }
+
+        List<Characterization> chars = chdao.getByStudent(studentId);
+        int charLimit = Math.min(3, chars.size());
+        for (int i = 0; i < charLimit; i++) {
+            Characterization ch = chars.get(i);
+            String name = ch.getExperimentTitle() != null ? ch.getExperimentTitle() : ch.getFileName();
+            String date = ch.getUploadedAt() != null && ch.getUploadedAt().length() >= 10
+                    ? ch.getUploadedAt().substring(0, 10) : "—";
+            activities.add(activityRow("Characterization", name, ch.getStatus(),
+                    statusClass(ch.getStatus()), date, "CharacterizationServlet"));
+        }
+
+        return activities;
+    }
+
+    private Map<String, String> activityRow(String type, String name, String status,
+            String statusClass, String date, String link) {
+        Map<String, String> row = new HashMap<>();
+        row.put("type", type);
+        row.put("name", name != null ? name : "—");
+        row.put("status", status != null ? status : "—");
+        row.put("statusClass", statusClass);
+        row.put("date", date);
+        row.put("link", link);
+        return row;
+    }
+
+    private String statusClass(String status) {
+        if (status == null) {
+            return "gray";
+        }
+        switch (status.toUpperCase()) {
+            case "APPROVED":
+            case "RECORDED":
+                return "green";
+            case "REJECTED":
+                return "red";
+            case "DRAFT":
+            case "SUBMITTED":
+                return "yellow";
+            default:
+                return "gray";
+        }
+    }
 }

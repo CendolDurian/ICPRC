@@ -4,98 +4,81 @@
  */
 package dao;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Statement;
-import java.util.ArrayList;
-import java.util.List;
+import java.sql.*;
+import java.util.*;
 import model.Experiment;
 
-/**
- *
- * @author danis
- */
 public class ExperimentDAO {
 
     public int createExperiment(String title, int compoundId, int studentId) {
-        int id = 0;
-        try (Connection con = DBConnection.getConnection()) {
-            String sql = "INSERT INTO experiments(title, compound_id, student_id, status) VALUES(?,?,?,?)";
-            PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+        String sql = "INSERT INTO experiments(title, compound_id, student_id, status) VALUES(?,?,?,'DRAFT')";
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, title);
             ps.setInt(2, compoundId);
             ps.setInt(3, studentId);
-            ps.setString(4, "DRAFT");
-
             ps.executeUpdate();
-
             ResultSet rs = ps.getGeneratedKeys();
             if (rs.next()) {
-                id = rs.getInt(1);
+                return rs.getInt(1);
             }
         } catch (Exception e) {
+            System.err.println("[ExperimentDAO.createExperiment] " + e.getMessage());
             e.printStackTrace();
         }
-        return id;
+        return 0;
     }
 
-    public void updateStatus(int expId, String status) {
-        try (Connection con = DBConnection.getConnection()) {
-            String sql = "UPDATE experiments SET status=? WHERE experiment_id=?";
-            PreparedStatement ps = con.prepareStatement(sql);
+    public boolean updateStatus(int expId, int studentId, String status) {
+        String sql = "UPDATE experiments SET status=? WHERE experiment_id=? AND student_id=? AND status='DRAFT'";
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, status);
             ps.setInt(2, expId);
-            ps.executeUpdate();
+            ps.setInt(3, studentId);
+            return ps.executeUpdate() > 0;
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("[ExperimentDAO.updateStatus] " + e.getMessage());
         }
+        return false;
     }
 
+    // Fixed: was using wrong table name "experiment" — correct is "experiments"
     public int countByStatus(int studentId, String status) {
-        int count = 0;
-        try {
-            Connection con = DBConnection.getConnection();
-            String sql = "SELECT COUNT(*) FROM experiment WHERE student_id=? AND status=?";
-            PreparedStatement ps = con.prepareStatement(sql);
+        String sql = "SELECT COUNT(*) FROM experiments WHERE student_id=? AND status=?";
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, studentId);
             ps.setString(2, status);
-
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
-                count = rs.getInt(1);
+                return rs.getInt(1);
             }
-
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("[ExperimentDAO.countByStatus] " + e.getMessage());
         }
-        return count;
+        return 0;
     }
 
     public List<Experiment> getExperimentsByStudent(int studentId) {
         List<Experiment> list = new ArrayList<>();
-
-        try {
-            Connection con = DBConnection.getConnection();
-            String sql = "SELECT * FROM experiment WHERE student_id=?";
-            PreparedStatement ps = con.prepareStatement(sql);
+        String sql = "SELECT e.*, c.name AS compound_name "
+                + "FROM experiments e "
+                + "LEFT JOIN compounds c ON e.compound_id = c.compound_id "
+                + "WHERE e.student_id=? ORDER BY e.created_at DESC";
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, studentId);
-
             ResultSet rs = ps.executeQuery();
-
             while (rs.next()) {
                 Experiment e = new Experiment();
                 e.setExperimentId(rs.getInt("experiment_id"));
                 e.setTitle(rs.getString("title"));
                 e.setStatus(rs.getString("status"));
-
+                e.setCompoundId(rs.getInt("compound_id"));
+                e.setStudentId(rs.getInt("student_id"));
+                e.setCompoundName(rs.getString("compound_name"));
                 list.add(e);
             }
-
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("[ExperimentDAO.getExperimentsByStudent] " + e.getMessage());
         }
-
         return list;
     }
 }

@@ -10,13 +10,19 @@
 
     <h2 class="logo">ICPRC</h2>
 
-    <!-- Optional: show logged-in user -->
     <div class="user-info">
-        <p>Student</p>
+        <%
+            String userName = (String) session.getAttribute("userName");
+            String role = (String) session.getAttribute("role");
+        %>
+        <p><%= userName != null ? userName : "Student" %></p>
+        <% if (role != null) { %>
+        <p style="font-size:12px; color:#94a3b8;"><%= role %></p>
+        <% } %>
     </div>
 
     <ul class="menu">
-        <li><a href="studentDashboard.jsp">Dashboard</a></li>
+        <li><a href="dashboard">Dashboard</a></li>
         <li><a href="CompoundServlet">Compound Management</a></li>
         <li><a href="ExperimentServlet">Experiment Management</a></li>
         <li><a href="CharacterizationServlet">Characterization</a></li>

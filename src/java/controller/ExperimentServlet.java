@@ -93,7 +93,7 @@ public class ExperimentServlet extends HttpServlet {
 
         String title = request.getParameter("title");
         String compoundIdStr = request.getParameter("compoundId");
-        String[] steps = request.getParameterValues("stepDesc");
+        String[] steps = request.getParameterValues("stepDesc[]");
 
         if (title == null || title.trim().isEmpty()) {
             forwardWithError(request, response, studentId, "Experiment title is required.");

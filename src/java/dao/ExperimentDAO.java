@@ -41,7 +41,6 @@ public class ExperimentDAO {
         return false;
     }
 
-    // Fixed: was using wrong table name "experiment" — correct is "experiments"
     public int countByStatus(int studentId, String status) {
         String sql = "SELECT COUNT(*) FROM experiments WHERE student_id=? AND status=?";
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {

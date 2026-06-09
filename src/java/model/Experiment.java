@@ -16,6 +16,7 @@ public class Experiment {
     private int studentId;
     private String status;
     private String compoundName;
+    private String studentName;       // joined — for supervisor views
     
     public int getExperimentId() {
         return experimentId;
@@ -65,4 +66,11 @@ public class Experiment {
         this.compoundName = compoundName;
     }
 
+    public String getStudentName() {
+        return studentName;
+    }
+
+    public void setStudentName(String studentName) {
+        this.studentName = studentName;
+    }
 }

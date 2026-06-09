@@ -13,14 +13,15 @@ import java.sql.PreparedStatement;
  */
 public class ImageDAO {
 
-    public void addImage(int stepId, String fileName) {
-        try (Connection con = DBConnection.getConnection()) {
-            String sql = "INSERT INTO step_images(step_id, file_name) VALUES(?,?)";
-            PreparedStatement ps = con.prepareStatement(sql);
+    public void addImage(int stepId, String fileName, String filePath) {
+        String sql = "INSERT INTO step_images(step_id, file_name, file_path) VALUES(?,?,?)";
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, stepId);
             ps.setString(2, fileName);
+            ps.setString(3, filePath);
             ps.executeUpdate();
         } catch (Exception e) {
+            System.err.println("[ImageDAO.addImage] " + e.getMessage());
             e.printStackTrace();
         }
     }

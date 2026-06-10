@@ -5,8 +5,10 @@
         <group>
             <file>file:/C:/S72431/latestICPRC/src/java/model/ExperimentStep.java</file>
             <file>file:/C:/S72431/latestICPRC/web/sidebar.jsp</file>
+            <file>file:/C:/S72431/latestICPRC/src/java/controller/RepositoryServlet.java</file>
             <file>file:/C:/S72431/latestICPRC/src/java/model/Characterization.java</file>
             <file>file:/C:/S72431/latestICPRC/web/compound.jsp</file>
+            <file>file:/C:/S72431/latestICPRC/web/experimentDetail.jsp</file>
             <file>file:/C:/S72431/latestICPRC/web/supervisorDashboard.jsp</file>
             <file>file:/C:/S72431/latestICPRC/src/java/controller/CompoundServlet.java</file>
             <file>file:/C:/S72431/latestICPRC/src/java/controller/CharacterizationServlet.java</file>
@@ -20,6 +22,7 @@
             <file>file:/C:/S72431/latestICPRC/src/java/dao/UserDAO.java</file>
             <file>file:/C:/S72431/latestICPRC/src/java/dao/CharacterizationDAO.java</file>
             <file>file:/C:/S72431/latestICPRC/src/java/controller/LoginServlet.java</file>
+            <file>file:/C:/S72431/latestICPRC/web/repository.jsp</file>
             <file>file:/C:/S72431/latestICPRC/src/java/dao/StepDAO.java</file>
             <file>file:/C:/S72431/latestICPRC/web/studentDashboard.jsp</file>
             <file>file:/C:/S72431/latestICPRC/web/characterization.jsp</file>

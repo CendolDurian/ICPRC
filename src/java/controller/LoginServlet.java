@@ -29,16 +29,16 @@ public class LoginServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        String email = request.getParameter("email");
+        String email    = request.getParameter("email");
         String password = request.getParameter("password");
 
         User user = new UserDAO().login(email, password);
 
         if (user != null) {
             HttpSession session = request.getSession();
-            session.setAttribute("userId", user.getUserId());
+            session.setAttribute("userId",   user.getUserId());
             session.setAttribute("userName", user.getName());
-            session.setAttribute("role", user.getRole());
+            session.setAttribute("role",     user.getRole());
 
             // Route by role
             if ("SUPERVISOR".equals(user.getRole())) {

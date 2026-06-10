@@ -13,6 +13,7 @@ public class StepImage {
     private int imageId;
     private int stepId;
     private String fileName;
+    private String filePath;
 
     public int getImageId() {
         return imageId;
@@ -38,5 +39,12 @@ public class StepImage {
         this.fileName = fileName;
     }
 
+    public String getFilePath() {
+        return filePath;
+    }
+
+    public void setFilePath(String filePath) {
+        this.filePath = filePath;
+    }
 }
 

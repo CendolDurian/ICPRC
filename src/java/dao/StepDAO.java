@@ -4,35 +4,75 @@
  */
 package dao;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Statement;
+import java.sql.*;
+import java.util.*;
+import model.ExperimentStep;
+import model.StepImage;
 
-/**
- *
- * @author danis
- */
 public class StepDAO {
 
     public int addStep(int experimentId, String desc, int stepNo) {
-        int id = 0;
-        try (Connection con = DBConnection.getConnection()) {
-            String sql = "INSERT INTO experiment_steps(experiment_id, step_no, description) VALUES(?,?,?)";
-            PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+        String sql = "INSERT INTO experiment_steps(experiment_id, step_no, description) VALUES(?,?,?)";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, experimentId);
             ps.setInt(2, stepNo);
             ps.setString(3, desc);
-
             ps.executeUpdate();
-
             ResultSet rs = ps.getGeneratedKeys();
-            if (rs.next()) {
-                id = rs.getInt(1);
-            }
+            if (rs.next()) return rs.getInt(1);
         } catch (Exception e) {
+            System.err.println("[StepDAO.addStep] " + e.getMessage());
             e.printStackTrace();
         }
-        return id;
+        return 0;
+    }
+
+    // Fetch all steps for an experiment, each with its images attached
+    public List<ExperimentStep> getStepsWithImages(int experimentId) {
+        List<ExperimentStep> steps = new ArrayList<>();
+
+        // Step 1: get all steps
+        String stepSql = "SELECT step_id, experiment_id, step_no, description "
+                       + "FROM experiment_steps WHERE experiment_id = ? ORDER BY step_no";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(stepSql)) {
+            ps.setInt(1, experimentId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                ExperimentStep s = new ExperimentStep();
+                s.setStepId(rs.getInt("step_id"));
+                s.setExperimentId(rs.getInt("experiment_id"));
+                s.setStepNo(rs.getInt("step_no"));
+                s.setDescription(rs.getString("description"));
+                steps.add(s);
+            }
+        } catch (Exception e) {
+            System.err.println("[StepDAO.getSteps] " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        // Step 2: load images for each step
+        String imgSql = "SELECT image_id, step_id, file_name, file_path "
+                      + "FROM step_images WHERE step_id = ? ORDER BY image_id";
+        for (ExperimentStep step : steps) {
+            try (Connection con = DBConnection.getConnection();
+                 PreparedStatement ps = con.prepareStatement(imgSql)) {
+                ps.setInt(1, step.getStepId());
+                ResultSet rs = ps.executeQuery();
+                while (rs.next()) {
+                    StepImage img = new StepImage();
+                    img.setImageId(rs.getInt("image_id"));
+                    img.setStepId(rs.getInt("step_id"));
+                    img.setFileName(rs.getString("file_name"));
+                    img.setFilePath(rs.getString("file_path"));
+                    step.getImages().add(img);
+                }
+            } catch (Exception e) {
+                System.err.println("[StepDAO.getImages for step " + step.getStepId() + "] " + e.getMessage());
+            }
+        }
+
+        return steps;
     }
 }

@@ -4,6 +4,8 @@
  */
 package model;
 
+import java.util.List;
+import java.util.ArrayList;
 /**
  *
  * @author danis
@@ -14,6 +16,7 @@ public class ExperimentStep {
     private int experimentId;
     private int stepNo;
     private String description;
+    private List<StepImage> images = new ArrayList<>();
 
     public int getStepId() {
         return stepId;
@@ -45,6 +48,14 @@ public class ExperimentStep {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public List<StepImage> getImages() {
+        return images;
+    }
+
+    public void setImages(List<StepImage> imgs) {
+        this.images = imgs;
     }
 
 }
